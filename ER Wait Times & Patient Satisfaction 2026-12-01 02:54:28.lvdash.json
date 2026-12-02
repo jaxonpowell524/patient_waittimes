@@ -1,0 +1,626 @@
+{
+  "datasets": [
+    {
+      "name": "3fa7a39a",
+      "displayName": "agg_er_daily",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.gold.agg_er_daily",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "displayName": "Count"
+          },
+          {
+            "name": "mean_wait_minutes",
+            "expr": "AVG(source.avg_wait_minutes)",
+            "displayName": "Mean Wait (min)"
+          },
+          {
+            "name": "mean_satisfaction",
+            "expr": "AVG(source.avg_satisfaction)",
+            "displayName": "Mean Satisfaction"
+          },
+          {
+            "name": "total_visit_count",
+            "expr": "SUM(source.total_visits)",
+            "displayName": "Total Visits"
+          },
+          {
+            "name": "mean_admission_rate_pct",
+            "expr": "AVG(source.admission_rate_pct)",
+            "displayName": "Mean Admission Rate (%)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "869e0d1e",
+      "displayName": "agg_wait_by_department",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.gold.agg_wait_by_department",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "95f7fc59",
+      "displayName": "dim_department",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.gold.dim_department",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2f2394d8",
+      "displayName": "fct_er_visits",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.gold.fct_er_visits",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          },
+          {
+            "name": "waittime_minutes_num",
+            "expr": "TRY_CAST(source.waittime_minutes AS DOUBLE)"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "displayName": "Count"
+          },
+          {
+            "name": "avg_wait",
+            "expr": "AVG(TRY_CAST(source.waittime_minutes AS DOUBLE))",
+            "displayName": "Avg Wait (min)"
+          },
+          {
+            "name": "avg_satisfaction",
+            "expr": "AVG(source.satisfaction_score)",
+            "displayName": "Avg Satisfaction"
+          },
+          {
+            "name": "admission_rate_pct",
+            "expr": "100 * AVG(CAST(source.is_admitted AS INT))",
+            "displayName": "Admission Rate (%)"
+          }
+        ]
+      }
+    }
+  ],
+  "relationshipGraphs": [
+    {
+      "sources": [
+        {
+          "name": "agg_er_daily",
+          "datasetName": "3fa7a39a"
+        },
+        {
+          "name": "agg_wait_by_department",
+          "datasetName": "869e0d1e"
+        },
+        {
+          "name": "dim_department",
+          "datasetName": "95f7fc59"
+        },
+        {
+          "name": "fct_er_visits",
+          "datasetName": "2f2394d8"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "relationship_0",
+          "from": "fct_er_visits",
+          "to": "dim_department",
+          "on": "`fct_er_visits`.`department_key` = `dim_department`.`department_key`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "392e86c3",
+      "displayName": "Untitled page",
+      "layout": [
+        {
+          "widget": {
+            "name": "bar_dept_comparison",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "dim_department__department_name",
+                      "expression": "`dim_department`.`department_name`"
+                    },
+                    {
+                      "name": "measure(fct_er_visits__avg_wait)",
+                      "expression": "MEASURE(`fct_er_visits`.`avg_wait`)"
+                    },
+                    {
+                      "name": "measure(fct_er_visits__avg_satisfaction)",
+                      "expression": "MEASURE(`fct_er_visits`.`avg_satisfaction`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Wait vs Satisfaction by Department",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "dim_department__department_name",
+                  "displayName": "Department",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "primary": {
+                    "fields": [
+                      {
+                        "fieldName": "measure(fct_er_visits__avg_wait)",
+                        "displayName": "Avg Wait (min)"
+                      }
+                    ],
+                    "scale": {
+                      "type": "quantitative"
+                    }
+                  },
+                  "secondary": {
+                    "fields": [
+                      {
+                        "fieldName": "measure(fct_er_visits__avg_satisfaction)",
+                        "displayName": "Avg Satisfaction"
+                      }
+                    ],
+                    "scale": {
+                      "type": "quantitative"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_avg_wait",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(agg_er_daily__mean_wait_minutes)",
+                      "expression": "MEASURE(`agg_er_daily`.`mean_wait_minutes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Wait (min)"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(agg_er_daily__mean_wait_minutes)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_avg_satisfaction",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(agg_er_daily__mean_satisfaction)",
+                      "expression": "MEASURE(`agg_er_daily`.`mean_satisfaction`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Satisfaction"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(agg_er_daily__mean_satisfaction)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_visits",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(agg_er_daily__total_visit_count)",
+                      "expression": "MEASURE(`agg_er_daily`.`total_visit_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total ER Visits"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(agg_er_daily__total_visit_count)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_admission_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(agg_er_daily__mean_admission_rate_pct)",
+                      "expression": "MEASURE(`agg_er_daily`.`mean_admission_rate_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Admission Rate"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(agg_er_daily__mean_admission_rate_pct)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "formatTemplate": "{{ @formatted }}%"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "table_dept_wait_summary",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "agg_wait_by_department__department_name",
+                      "expression": "`agg_wait_by_department`.`department_name`"
+                    },
+                    {
+                      "name": "agg_wait_by_department__total_visits",
+                      "expression": "`agg_wait_by_department`.`total_visits`"
+                    },
+                    {
+                      "name": "agg_wait_by_department__avg_wait_minutes",
+                      "expression": "`agg_wait_by_department`.`avg_wait_minutes`"
+                    },
+                    {
+                      "name": "agg_wait_by_department__rated_visits",
+                      "expression": "`agg_wait_by_department`.`rated_visits`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Department Wait Summary",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "agg_wait_by_department__department_name",
+                    "displayName": "Department"
+                  },
+                  {
+                    "fieldName": "agg_wait_by_department__total_visits",
+                    "displayName": "Total Visits"
+                  },
+                  {
+                    "fieldName": "agg_wait_by_department__avg_wait_minutes",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    },
+                    "displayName": "Avg Wait (min)"
+                  },
+                  {
+                    "fieldName": "agg_wait_by_department__rated_visits",
+                    "displayName": "Rated Visits"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "table_daily_summary",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "agg_er_daily__visit_date",
+                      "expression": "`agg_er_daily`.`visit_date`"
+                    },
+                    {
+                      "name": "agg_er_daily__total_visits",
+                      "expression": "`agg_er_daily`.`total_visits`"
+                    },
+                    {
+                      "name": "agg_er_daily__avg_wait_minutes",
+                      "expression": "`agg_er_daily`.`avg_wait_minutes`"
+                    },
+                    {
+                      "name": "agg_er_daily__avg_satisfaction",
+                      "expression": "`agg_er_daily`.`avg_satisfaction`"
+                    },
+                    {
+                      "name": "agg_er_daily__admission_rate_pct",
+                      "expression": "`agg_er_daily`.`admission_rate_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Daily ER Summary"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "agg_er_daily__visit_date",
+                    "displayName": "Visit Date"
+                  },
+                  {
+                    "fieldName": "agg_er_daily__total_visits",
+                    "displayName": "Total Visits"
+                  },
+                  {
+                    "fieldName": "agg_er_daily__avg_wait_minutes",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    },
+                    "displayName": "Avg Wait (min)"
+                  },
+                  {
+                    "fieldName": "agg_er_daily__avg_satisfaction",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    },
+                    "displayName": "Avg Satisfaction"
+                  },
+                  {
+                    "fieldName": "agg_er_daily__admission_rate_pct",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    },
+                    "displayName": "Admission Rate (%)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 7,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
